@@ -16,6 +16,9 @@ console.log('Scripts loaded')
 window.addEventListener('DOMContentLoaded', event => {
   const loginButton = document.getElementById('loginButton')
   const createAccountBtn = document.getElementById('createAccountBtn')
+  const inputPassword = document.getElementById('inputPassword')
+  const inputEmail = document.getElementById('inputEmail')
+  const loginHeader = document.getElementById('loginHeader')
 
   if (loginButton) {
     loginButton.addEventListener('click', loginUser)
@@ -24,6 +27,25 @@ window.addEventListener('DOMContentLoaded', event => {
   if (createAccountBtn) {
     createAccountBtn.addEventListener('click', createNewUser)
   }
+
+  if (inputEmail) {
+    inputEmail.addEventListener('click', () => {
+      loginHeader.innerHTML = '<h3 id="loginHeader" class="text-center font-weight-light my-4">Login</h3>'
+    })
+  }
+
+  if (inputPassword) {
+    inputPassword.addEventListener('click', () => {
+      loginHeader.innerHTML = '<h3 id="loginHeader" class="text-center font-weight-light my-4">Login</h3>'
+    })
+  }
+
+  inputPassword.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      loginButton.click() // Simula el clic en el botón de login
+      // Puedes acceder al valor con input.value
+    }
+  })
 
   const sidebarToggle = document.body.querySelector('#sidebarToggle')
   if (sidebarToggle) {
@@ -39,7 +61,7 @@ window.addEventListener('DOMContentLoaded', event => {
 async function loginUser () {
   const name = document.getElementById('inputEmail').value
   const password = document.getElementById('inputPassword').value
-
+  const loginHeader = document.getElementById('loginHeader')
   try {
     const response = await fetch('/api/login', {
       method: 'POST',
@@ -51,12 +73,14 @@ async function loginUser () {
 
     if (response.ok) {
       // eslint-disable-next-line no-undef
-      alert(`${response.status} Login successful!`)
+      // alert(`${response.status} Login successful!`)
+      loginHeader.innerHTML = '<h3 id="loginHeader" class="text-center font-weight-light my-4" style="color: green;">Login successful!</h3>'
       window.location.href = '/index'
     } else {
       const errorData = await response.json()
       // eslint-disable-next-line no-undef
-      alert(`Error: ${errorData.error}`)
+      loginHeader.innerHTML = '<h3 id="loginHeader" class="text-center font-weight-light my-4" style="color: red;">Login failed!</h3>'
+      console.error(`Error: ${errorData.error}`)
     }
   } catch (error) {
     console.error('Error during login:', error)

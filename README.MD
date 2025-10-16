@@ -32,14 +32,14 @@ npm install
 ### 3. Configurar variables de entorno
 
 Crea un archivo .env en la raíz del proyecto con el siguiente contenido:
-
+```
 DB_HOST=localhost
 DB_USER=user
 DB_PASSWORD=0000
 DB_NAME=Smart_Parking
 DB_PORT=3306
 DB_CONN_LIMIT=10
-
+```
 ### 4. Iniciar el servidor
 ```bash
 npm start
