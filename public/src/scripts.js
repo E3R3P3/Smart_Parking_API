@@ -59,7 +59,7 @@ window.addEventListener('DOMContentLoaded', event => {
 })
 
 async function loginUser () {
-  const name = document.getElementById('inputEmail').value
+  const email = document.getElementById('inputEmail').value
   const password = document.getElementById('inputPassword').value
   const loginHeader = document.getElementById('loginHeader')
   try {
@@ -68,7 +68,7 @@ async function loginUser () {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ name, password })
+      body: JSON.stringify({ email, password })
     })
 
     if (response.ok) {

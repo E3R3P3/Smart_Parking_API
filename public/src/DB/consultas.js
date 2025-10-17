@@ -9,9 +9,9 @@ async function getUser (str) {
     pool = await mysql.createPool(config)
 
     // Realizar la consulta con parámetros para evitar inyección SQL
-    const [rows] = await pool.query('select * from users where name = ?', [str])
-    console.log('[getUser] Rows fetched:', rows[0].name, rows[0].password)
-    return [rows[0].name, rows[0].password] // Retorna las filas obtenidas
+    const [rows] = await pool.query('select * from users where email = ?', [str])
+    console.log('[getUser] Rows fetched:', rows[0].email, rows[0].password)
+    return [rows[0].email, rows[0].password] // Retorna las filas obtenidas
   } catch (err) {
     console.error('[getUser] SQL error', err.message)
     return false
