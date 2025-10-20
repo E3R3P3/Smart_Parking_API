@@ -4,7 +4,8 @@ const app = express()
 const port = process.env.PORT || 3333
 const path = require('path')
 const { getUser } = require('./public/src/DB/consultas')
-const authRouter = require('./public/src/routers/auth')
+// const authRouter = require('./public/src/routers/auth')
+const authRouter = require('./routers/auth')
 
 app.set('view engine', 'ejs')
 app.use(express.static(path.join(__dirname, 'public')))
@@ -13,17 +14,31 @@ app.use('/api', authRouter)
 
 app.get('/1', async (req, res) => {
   try {
-    const Data = await getUser('Juan')
+    const Data = await getUser('admin@example.com')
     res.json(Data)
+
+    const usaerID = Data[0].usaerID
 
     const name = Data[0].name
 
+    const lastName = Data[0].lastName
+
+    const email = Data[0].email
+
     const password = Data[0].password
 
-    console.log(`Name: ${name}, Password: ${password}`)
+    const age = Data[0].age
+
+    const role = Data[0].role
+
+    console.log(`ID: ${usaerID}, Name: ${name}, Last Name: ${lastName}, Elmail: ${email} Password: ${password}, Age: ${age}, Role: ${role}`)
   } catch (err) {
     res.status(500).json({ error: 'Error fetching Carros data' })
   }
+})
+
+app.get('/login', (req, res) => {
+  res.render('login')
 })
 
 app.get('/', (req, res) => {
@@ -42,8 +57,12 @@ app.get('/401', (req, res) => {
   res.render('401')
 })
 
-app.get('/login', (req, res) => {
-  res.render('login')
+app.get('/500', (req, res) => {
+  res.render('500')
+})
+
+app.get('/404', (req, res) => {
+  res.render('404')
 })
 
 app.get('/register', (req, res) => {
@@ -54,6 +73,30 @@ app.get('/password', (req, res) => {
   res.render('password')
 })
 
+app.get('/dashboardadmin', (req, res) => {
+  res.render('dashboardadmin')
+})
+
+app.get('/alertadmin', (req, res) => {
+  res.render('alertadmin')
+})
+
+app.get('/controlpaneladmin', (req, res) => {
+  res.render('controlpaneladmin')
+})
+
+app.get('/dashboarduser', (req, res) => {
+  res.render('dashboarduser')
+})
+
+app.get('/reservationsuser', (req, res) => {
+  res.render('reservationsuser')
+})
+
+app.get('/invoicesuser', (req, res) => {
+  res.render('invoicesuser')
+})
+// Paginas de ejemplo ***********************************************************************************
 app.get('/tables', (req, res) => {
   res.render('tables')
 })
@@ -68,14 +111,6 @@ app.get('/layout-static', (req, res) => {
 
 app.get('/layout-sidenav-light', (req, res) => {
   res.render('layout-sidenav-light')
-})
-
-app.get('/500', (req, res) => {
-  res.render('500')
-})
-
-app.get('/404', (req, res) => {
-  res.render('404')
 })
 
 app.listen(port, () => {

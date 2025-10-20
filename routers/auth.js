@@ -3,20 +3,22 @@ const router = express.Router()
 const { getUser, registerUser } = require('../public/src/DB/consultas.js')
 
 router.post('/login', async (req, res) => {
-  const { name, password } = req.body
+  const { email, password } = req.body
   // Aquí puedes manejar la lógica de inicio de sesión
   try {
-    const user = await getUserByName(name)
+    const user = await getUserByEmail(email)
     if (!user) {
       return res.status(401).json({ error: 'Usuario no encontrado' })
     }
-    const isValidPassword = await comparePasswords(name, password)
+    const isValidPassword = await comparePasswords(email, password)
     if (!isValidPassword) {
       return res.status(401).json({ error: 'Contraseña incorrecta' })
     }
     // Iniciar sesión
     // req.session.user = user
-    res.json({ success: true, message: 'Inicio de sesión exitoso' })
+    const userRole = await getRoleByEmail(email)
+    // console.log('Role fetched:', await getRoleByEmail(email))
+    res.json({ success: true, message: 'Inicio de sesión exitoso', role: userRole })
   } catch (error) {
     console.error('Error en el inicio de sesión:', error)
     res.status(500).json({ success: false, error: 'Error desl servidor' })
@@ -28,7 +30,7 @@ router.post('/register', async (req, res) => {
   // Aquí puedes manejar la lógica de registro
   console.log('Registering user:', name, lastName, email, age, role)
   try {
-    const existingUser = await getUserByName(name)
+    const existingUser = await getUserByEmail(name)
     if (existingUser) {
       return res.status(400).json({ error: 'El usuario ya existe' })
     } else if (password.length < 6) {
@@ -57,7 +59,7 @@ function createUser (name, lastName, email, password, age, role) {
   }
 }
 
-async function getUserByName (inputUser) {
+async function getUserByEmail (inputUser) {
   // Implementa la lógica para obtener el usuario de la base de datos
   // Ejemplo:
   const dbUsers = await getUser(inputUser) // Reemplaza con tu función real
@@ -70,6 +72,13 @@ async function getUserByName (inputUser) {
     console.log('User not found:', dbUsers[0])
     return false
   }
+}
+
+async function getRoleByEmail (inputUser) {
+  // Implementa la lógica para obtener el usuario de la base de datos
+  // Ejemplo:
+  const dbUsers = await getUser(inputUser) // Reemplaza con tu función real
+  return dbUsers[2]
 }
 async function comparePasswords (inputUser, inputPassword) {
   // Implementa la lógica para comparar contraseñas

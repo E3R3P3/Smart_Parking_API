@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <title>Reserva - SB Admin</title>
+    <link href="css/stylesNew.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/user.css">
+    <!-- <link rel="stylesheet" href="css/stylesReservas.css"> -->
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+
+</head>
+ 
+<body class="s2 sb-nav-fixed">
+    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+        <!-- Navbar Brand-->
+        <a class="navbar-brand ps-3" href="login"><img src="./assets/img/Logo.svg" alt="img" height="25px"
+                style="margin-left: 5px;">SP</a>
+        <!-- Sidebar Toggle-->
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i
+                class="fas fa-bars"></i></button>
+        <!-- Navbar Search-->
+        <form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
+            <div class="input-group">
+                <!-- <input class="form-control" type="text" placeholder="Search for..." aria-label="Search for..."
+                    aria-describedby="btnNavbarSearch" />
+                <button class="btn btn-primary" id="btnNavbarSearch" type="button"><i
+                        class="fas fa-search"></i></button> -->
+            </div>
+        </form>
+        <!-- Navbar-->
+        <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown"
+                    aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                    
+                    
+                    <li><a class="dropdown-item" href="login">Logout</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <a class="nav-link" href="dashboarduser">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            Dashboard
+                        </a>
+                        <a class="nav-link" href="reservationsuser">
+                            <div class="sb-nav-link-icon"><i class="fa fa-ticket" aria-hidden="true"></i></div>
+                            Reservas
+                        </a>
+                        <a class="nav-link" href="invoicesuser">
+                            <div class="sb-nav-link-icon"><i class="fa fa-file-text" aria-hidden="true"></i></div>
+                            Facturas
+                        </a>
+                    </div>
+                </div>
+                <div class="sb-sidenav-footer">
+                    <div class="small">Proyecto SIGP:</div>
+                    Gestión de Parqueos Inteligente
+                </div>
+            </nav>
+        </div>
+        <div id="layoutSidenav_content">
+            <div class="container">
+                <div class="header">
+                    <h1>Historial de Reservas</h1>
+                </div>
+                <div class="history-section">
+
+                    <div class="reservations-container" id="reservations-list">
+                        <!-- Las reservas se cargarán aquí con JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <footer class="py-4 bg-light mt-auto">
+                <div class="container-fluid px-4">
+                    <div class="d-flex align-items-center justify-content-between small">
+                        <div class="text-muted">Copyright &copy; Website 2025</div>
+                        <div>
+                            <a href="#">Privacy Policy</a>
+                            &middot;
+                            <a href="#">Terms &amp; Conditions</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    // Cargar datos del localStorage
+                    const appData = JSON.parse(localStorage.getItem('parkingSystemData'));
+                    const reservationsList = document.getElementById('reservations-list');
+
+                    if (appData && appData.reservations && appData.reservations.length > 0) {
+                        // Ordenar reservas por fecha (más recientes primero)
+                        appData.reservations.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                        // Generar tarjetas de reserva
+                        appData.reservations.forEach(reservation => {
+                            const reservationDate = new Date(reservation.date);
+                            const now = new Date();
+                            const isActive = reservation.status === 'active' &&
+                                (now - reservationDate) < (2 * 60 * 60 * 1000); // 2 horas de validez
+
+                            const card = document.createElement('div');
+                            card.className = `reservation-card ${isActive ? 'active' : 'expired'}`;
+
+                            card.innerHTML = `
+                        <h3>
+                            Reserva #${reservation.id.toString().slice(-6)}
+                            <span class="status ${isActive ? 'active' : 'expired'}">
+                                ${isActive ? 'Activa' : 'Expirada'}
+                            </span>
+                        </h3>
+                        <div class="reservation-details">
+                            <div class="detail-item">
+                                <span>Centro Comercial</span>
+                                <span>${reservation.mall}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>Nivel</span>
+                                <span>${reservation.level}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>Espacio</span>
+                                <span>${reservation.space}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>Fecha y Hora</span>
+                                <span>${reservationDate.toLocaleString()}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>Usuario</span>
+                                <span>${reservation.user}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>Estado</span>
+                                <span>${isActive ? 'Válida por 2 horas' : 'Expirada'}</span>
+                            </div>
+                        </div>
+                    `;
+
+                            reservationsList.appendChild(card);
+                        });
+                    } else {
+                        // Mostrar mensaje si no hay reservas
+                        reservationsList.innerHTML = `
+                    <div class="no-reservations">
+                        <i class="fas fa-parking"></i>
+                        <p>No tienes reservas registradas</p>
+                    </div>
+                `;
+                    }
+                });
+            </script>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+</body>
+
+</html>

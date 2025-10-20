@@ -11,7 +11,7 @@ async function getUser (str) {
     // Realizar la consulta con parámetros para evitar inyección SQL
     const [rows] = await pool.query('select * from users where email = ?', [str])
     console.log('[getUser] Rows fetched:', rows[0].email, rows[0].password)
-    return [rows[0].email, rows[0].password] // Retorna las filas obtenidas
+    return [rows[0].email, rows[0].password, rows[0].role] // Retorna las filas obtenidas
   } catch (err) {
     console.error('[getUser] SQL error', err.message)
     return false
