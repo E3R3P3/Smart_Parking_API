@@ -1,7 +1,7 @@
 // const { getUser, registerUser } = require('./authController')
-let logged = true
+let logged = false
 
-async function getLoggedUser (newStatus) {
+function getLoggedUser (newStatus) {
   if (typeof newStatus === 'boolean') {
     logged = newStatus
   }

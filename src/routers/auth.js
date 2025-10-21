@@ -18,7 +18,7 @@ router.post('/login', async (req, res) => {
     // Iniciar sesión
     // req.session.user = user
     const userRole = await getRoleByEmail(email)
-    if (userRole) {
+    if (userRole === 'admin') {
       await getLoggedUser(true)
     } else {
       await getLoggedUser(false)

@@ -75,7 +75,7 @@ app.get('/password', (req, res) => {
 
 app.get('/dashboardadmin', (req, res) => {
   const loggedUser = getLoggedUser()
-  console.log('Logged user status:', loggedUser)
+  // console.log('Logged user status:', loggedUser)
   if (loggedUser === true) {
     res.render('dashboardadmin')
   } else {
