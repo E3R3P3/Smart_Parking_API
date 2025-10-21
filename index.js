@@ -5,7 +5,6 @@ const port = process.env.PORT || 3333
 const path = require('path')
 const { getUser } = require('./src/config/database')
 const authRouter = require('./src/routers/auth')
-const getLoggedUser = require('./src/controllers/userController')
 
 app.set('view engine', 'ejs')
 app.use(express.static(path.join(__dirname, 'public')))
@@ -74,13 +73,7 @@ app.get('/password', (req, res) => {
 })
 
 app.get('/dashboardadmin', (req, res) => {
-  const loggedUser = getLoggedUser()
-  // console.log('Logged user status:', loggedUser)
-  if (loggedUser === true) {
-    res.render('dashboardadmin')
-  } else {
-    res.render('401')
-  }
+  res.render('dashboardadmin')
 })
 
 app.get('/alertadmin', (req, res) => {

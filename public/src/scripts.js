@@ -74,7 +74,7 @@ async function loginUser () {
       // eslint-disable-next-line no-undef
       // alert(`${response.status} Login successful!`
       const responseData = await response.json()
-      console.log(responseData.role)
+      // console.log(responseData.role)
       loginHeader.innerHTML = `<h3 id="loginHeader" class="text-center font-weight-light my-4" style="color: green;">${responseData.message}</h3>`
       // window.location.href = '/index'
       if (responseData.role === 'user') {
