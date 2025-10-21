@@ -1,5 +1,5 @@
 const mysql = require('mysql2/promise')
-const config = require('./connection')
+const config = require('../config/database')
 
 async function getUser (str) {
   let pool

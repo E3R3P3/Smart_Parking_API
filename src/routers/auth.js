@@ -1,6 +1,7 @@
 const express = require('express')
 const router = express.Router()
-const { getUser, registerUser } = require('../public/src/DB/consultas.js')
+const { getUser, registerUser } = require('../controllers/authController')
+const getLoggedUser = require('../controllers/userController')
 
 router.post('/login', async (req, res) => {
   const { email, password } = req.body
@@ -17,6 +18,11 @@ router.post('/login', async (req, res) => {
     // Iniciar sesión
     // req.session.user = user
     const userRole = await getRoleByEmail(email)
+    if (userRole) {
+      await getLoggedUser(true)
+    } else {
+      await getLoggedUser(false)
+    }
     // console.log('Role fetched:', await getRoleByEmail(email))
     res.json({ success: true, message: 'Inicio de sesión exitoso', role: userRole })
   } catch (error) {
