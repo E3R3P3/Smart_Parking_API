@@ -1,13 +1,24 @@
 const express = require('express')
+const session = require('express-session')// Importa el middleware de sesión
 const app = express()
 
 const port = process.env.PORT || 3333
 const path = require('path')
 const { getUser } = require('./src/config/database')
+
 const authRouter = require('./src/routers/auth')
 
+const { requireRole, requireLogin } = require('./src/middleware/authMiddleware')
+// Middleware para procesar datos de formularios y sesiones
+app.use(express.urlencoded({ extended: true }))
 app.set('view engine', 'ejs')
 app.use(express.static(path.join(__dirname, 'public')))
+app.use(session({ // Configuración de la sesión
+  secret: 'your-secret-key',
+  resave: false,
+  saveUninitialized: true,
+  cookie: { maxAge: 60 * 60 * 1000 } // 1 hour
+}))
 app.use(express.json())
 app.use('/api', authRouter)
 
@@ -36,12 +47,23 @@ app.get('/1', async (req, res) => {
   }
 })
 
+app.get('/', (req, res) => { // Redirige según el estado de la sesión
+  if (req.session.isLoggedIn) {
+    return res.redirect(req.session.userRole === 'admin' ? '/dashboardadmin' : '/dashboarduser')
+  }
+  res.redirect('/login')
+})
+
 app.get('/login', (req, res) => {
   res.render('login')
 })
 
-app.get('/', (req, res) => {
-  res.render('login')
+// GET /logout: Cierra la sesión
+app.get('/logout', (req, res) => {
+  req.session.destroy((err) => {
+    if (err) console.error(err)
+    res.redirect('/login')
+  })
 })
 
 app.get('/index', (req, res) => {
@@ -53,15 +75,15 @@ app.get('/home', (req, res) => {
 })
 
 app.get('/401', (req, res) => {
-  res.render('401')
+  res.render('401')// Pagina de acceso denegado
 })
 
 app.get('/500', (req, res) => {
-  res.render('500')
+  res.render('500')// Pagina de error interno
 })
 
 app.get('/404', (req, res) => {
-  res.render('404')
+  res.render('404')// Pagina no encontrada
 })
 
 app.get('/register', (req, res) => {
@@ -74,30 +96,30 @@ app.get('/password', (req, res) => {
 
 // Paginas solo para admins
 
-app.get('/dashboardadmin', (req, res) => {
-  res.render('dashboardadmin')
+app.get('/dashboardadmin', requireRole('admin'), (req, res) => {
+  res.render('dashboardadmin', { userRole: req.session.userRole, email: req.session.userId })
 })
 
-app.get('/alertadmin', (req, res) => {
-  res.render('alertadmin')
+app.get('/alertadmin', requireRole('admin'), (req, res) => {
+  res.render('alertadmin', { userRole: req.session.userRole, email: req.session.userId })
 })
 
-app.get('/controlpaneladmin', (req, res) => {
-  res.render('controlpaneladmin')
+app.get('/controlpaneladmin', requireRole('admin'), (req, res) => {
+  res.render('controlpaneladmin', { userRole: req.session.userRole, email: req.session.userId })
 })
 
 // Paginas solo para users
 
-app.get('/dashboarduser', (req, res) => {
-  res.render('dashboarduser')
+app.get('/dashboarduser', requireLogin, (req, res) => {
+  res.render('dashboarduser', { userRole: req.session.userRole, email: req.session.userId })
 })
 
-app.get('/reservationsuser', (req, res) => {
-  res.render('reservationsuser')
+app.get('/reservationsuser', requireLogin, (req, res) => {
+  res.render('reservationsuser', { userRole: req.session.userRole, email: req.session.userId })
 })
 
-app.get('/invoicesuser', (req, res) => {
-  res.render('invoicesuser')
+app.get('/invoicesuser', requireLogin, (req, res) => {
+  res.render('invoicesuser', { userRole: req.session.userRole, email: req.session.userId })
 })
 // Paginas de ejemplo ***********************************************************************************
 app.get('/tables', (req, res) => {

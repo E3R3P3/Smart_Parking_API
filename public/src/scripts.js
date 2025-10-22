@@ -116,7 +116,8 @@ async function createNewUser () {
 
     if (response.ok) {
       // eslint-disable-next-line no-undef
-      alert(`${response.status} Registration successful!`)
+      alert('Registration successful!')
+      // alert(`${response.status} Registration successful!`)
       console.log(response.message)
       window.location.href = '/login'
     } else {

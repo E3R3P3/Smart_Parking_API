@@ -6,22 +6,15 @@ router.post('/login', async (req, res) => {
   const { email, password } = req.body
   // Aquí puedes manejar la lógica de inicio de sesión
   try {
-    // const user = await getUserByEmail(email)
-    // if (!user) {
-    //   return res.status(401).json({ error: 'Usuario no encontrado' })
-    // }
-    // const isValidPassword = await comparePasswords(email, password)
-    // if (!isValidPassword) {
-    //   return res.status(401).json({ error: 'Contraseña incorrecta' })
-    // }
-    // // Iniciar sesión
-    // // req.session.user = user
-    // const userRole = await getRoleByEmail(email)
-    // console.log('Role fetched:', await getRoleByEmail(email))
     const dbUsers = await getUser(email) // Reemplaza con tu función real
     if (dbUsers[0].email !== email || dbUsers[0].password !== password) {
       return res.status(401).json({ error: 'Credenciales inválidas' })
     }
+    req.session.userId = dbUsers[0].id
+    req.session.userRole = dbUsers[0].role
+    req.session.isLoggedIn = true
+    // res.json({ success: true, message: 'Inicio de sesión exitoso' })
+    // Redirigir al dashboard según el rol
     res.json({ success: true, message: 'Inicio de sesión exitoso', role: dbUsers[0].role })
   } catch (error) {
     console.error('Error en el inicio de sesión:', error)
@@ -56,7 +49,8 @@ router.post('/register', async (req, res) => {
 function createUser (name, lastName, email, password, age, role) {
   try {
     const userId = registerUser(name, lastName, email, password, age, role) // Implementa la lógica para registrar al usuario en la base de datos
-    return userId
+    console.log('[auth] Usuario creado con ID:', userId)
+    return true
   } catch (error) {
     console.error('Error al crear el usuario:', error)
     throw new Error('Error al crear el usuario')
@@ -66,15 +60,15 @@ function createUser (name, lastName, email, password, age, role) {
 async function getUserByEmail (inputUser) {
   // Implementa la lógica para obtener el usuario de la base de datos
   // Ejemplo:
-  const dbUsers = await getUser(inputUser) // Reemplaza con tu función real
+  const dbUsers = getUser(inputUser) // Reemplaza con tu función real
   // return users.find(user => user.email === email)
   // console.log('Comparing user:', dbUsers[0].email, 'with input:', inputUser)
   if (dbUsers === false) {
     console.log('User found:', inputUser)
-    return false
+    return true
   } else {
     console.log('User not found:', inputUser)
-    return true
+    return false
   }
 }
 

@@ -27,15 +27,9 @@ VALUES ('admin', 'admin', 'admin@example.com', '123456', '1990-05-10', 'admin');
 
 select*from users;
 select * from users where email = 'admin@example.com';
-select*from users where name = 'tomate';
--- delete from users where userID = 7;
 
 /*********************************************/
 /*********************************************/
-
-select*from parking_spots where parking_spot_id = 1;
-
-SELECT * FROM parking_spots where parking_spot_id = 2;
 
 select*from reservations;
 

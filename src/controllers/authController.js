@@ -1,7 +1,7 @@
 const mysql = require('mysql2/promise')
 const config = require('../config/database')
 
-async function getUser (str) {
+async function getUser (email) {
   let pool
   //   console.log(`Fetching user data for: ${str}`)
   try {
@@ -9,7 +9,7 @@ async function getUser (str) {
     pool = await mysql.createPool(config)
 
     // Realizar la consulta con parámetros para evitar inyección SQL
-    const [rows] = await pool.query('select * from users where email = ?', [str])
+    const [rows] = await pool.query('select * from users where email = ?', [email])
     console.log('[getUser] Rows fetched:', rows[0].email, rows[0].password)
     // return [rows[0].email, rows[0].password, rows[0].role] // Retorna las filas obtenidas
     return [{ email: rows[0].email, password: rows[0].password, role: rows[0].role }]
