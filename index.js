@@ -49,7 +49,7 @@ app.get('/index', (req, res) => {
 })
 
 app.get('/home', (req, res) => {
-  res.render('index')
+  res.render('_index')
 })
 
 app.get('/401', (req, res) => {
@@ -72,6 +72,8 @@ app.get('/password', (req, res) => {
   res.render('password')
 })
 
+// Paginas solo para admins
+
 app.get('/dashboardadmin', (req, res) => {
   res.render('dashboardadmin')
 })
@@ -83,6 +85,8 @@ app.get('/alertadmin', (req, res) => {
 app.get('/controlpaneladmin', (req, res) => {
   res.render('controlpaneladmin')
 })
+
+// Paginas solo para users
 
 app.get('/dashboarduser', (req, res) => {
   res.render('dashboarduser')
@@ -110,6 +114,11 @@ app.get('/layout-static', (req, res) => {
 
 app.get('/layout-sidenav-light', (req, res) => {
   res.render('layout-sidenav-light')
+})
+
+// quiero redirigir los usuarios que intenten entrar en paginas que no existen a una pagina 404
+app.use((req, res) => {
+  res.status(404).render('404')
 })
 
 app.listen(port, () => {
