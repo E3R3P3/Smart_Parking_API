@@ -4,7 +4,8 @@ const app = express()
 
 const port = process.env.PORT || 3333
 const path = require('path')
-const { getUser } = require('./src/config/database')
+// const { getUser } = require('./src/controllers/authController')
+// const { getParkingSpots } = require('./src/controllers/parkingController')
 
 const authRouter = require('./src/routers/auth')
 
@@ -22,30 +23,31 @@ app.use(session({ // Configuración de la sesión
 app.use(express.json())
 app.use('/api', authRouter)
 
-app.get('/1', async (req, res) => {
-  try {
-    const Data = await getUser('admin@example.com')
-    res.json(Data)
+// app.get('/1', async (req, res) => { // Prueba de getUser
+//   try {
+//     const Data = await getUser('admin@example.com')
+//     res.json(Data)
 
-    const usaerID = Data[0].usaerID
+//     const email = Data[0].email
 
-    const name = Data[0].name
+//     const password = Data[0].password
 
-    const lastName = Data[0].lastName
+//     const role = Data[0].role
 
-    const email = Data[0].email
+//     console.log(`Elmail: ${email} Password: ${password}, Role: ${role}`)
+//   } catch (err) {
+//     res.status(500).json({ error: 'Error fetching Carros data' })
+//   }
+// })
 
-    const password = Data[0].password
-
-    const age = Data[0].age
-
-    const role = Data[0].role
-
-    console.log(`ID: ${usaerID}, Name: ${name}, Last Name: ${lastName}, Elmail: ${email} Password: ${password}, Age: ${age}, Role: ${role}`)
-  } catch (err) {
-    res.status(500).json({ error: 'Error fetching Carros data' })
-  }
-})
+// app.get('/spots', requireRole('admin'), async (req, res) => { // Prueba de getParkingSpots
+//   try {
+//     const Data = await getParkingSpots()
+//     res.json(Data)
+//   } catch (err) {
+//     res.status(500).json({ error: 'Error fetching Carros data' })
+//   }
+// })
 
 app.get('/', (req, res) => { // Redirige según el estado de la sesión
   if (req.session.isLoggedIn) {

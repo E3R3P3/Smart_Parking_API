@@ -3,7 +3,7 @@ const config = require('../config/database')
 
 async function getUser (email) {
   let pool
-  //   console.log(`Fetching user data for: ${str}`)
+  //   console.log(`Fetching user data for: ${email}`)
   try {
     // Crear el pool de conexiones
     pool = await mysql.createPool(config)

@@ -1,6 +1,8 @@
 const express = require('express')
 const router = express.Router()
 const { getUser, registerUser } = require('../controllers/authController')
+const { getParkingSpots, getParkingSpotsEs, setParkingSpotsEs } = require('../controllers/parkingController')
+const { requireRole } = require('../middleware/authMiddleware')
 
 router.post('/login', async (req, res) => {
   const { email, password } = req.body
@@ -43,6 +45,39 @@ router.post('/register', async (req, res) => {
   } catch (error) {
     console.error('Error en el registro:', error)
     res.status(500).json({ error: 'Error del servidor' })
+  }
+})
+
+router.get('/spots', requireRole('admin'), async (req, res) => { // Prueba de getParkingSpots
+  try {
+    const Data = await getParkingSpots()
+    res.json(Data)
+  } catch (err) {
+    res.status(500).json({ error: 'Error fetching Carros data' })
+  }
+})
+
+router.get('/spotsEstablishment/:id', requireRole('admin'), async (req, res) => { // Prueba de getParkingSpots
+  try {
+    const Data = await getParkingSpotsEs(parseInt(req.params.id))
+    res.json(Data)
+  } catch (err) {
+    res.status(500).json({ error: 'Error fetching Carros data' })
+  }
+})
+
+router.post('/updateSpot', requireRole('admin'), async (req, res) => {
+  const { spotNumber, status, id } = req.body
+  try {
+    const result = await setParkingSpotsEs(spotNumber, status, id)
+    if (result) {
+      res.json({ success: true, message: 'Spot updated successfully' })
+    } else {
+      res.status(400).json({ success: false, message: 'Failed to update spot' })
+    }
+  } catch (err) {
+    console.error('Error updating spot:', err)
+    res.status(500).json({ success: false, message: 'Error updating spot' })
   }
 })
 
