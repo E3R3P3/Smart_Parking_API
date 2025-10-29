@@ -34,9 +34,9 @@ const parkingSpaces = [
   // { id: 'H3', status: 'available' },
   // { id: 'H4', status: 'reserved' }
 ]
-let establishmentId = 3 // Cambia este valor según el establecimiento seleccionado
-// Obtener datos desde la API en la ruta /3 y actualizar parkingSpaces
-async function fetchParkingSpacesFromAPI () {
+// let establishmentId = 3 // Cambia este valor según el establecimiento seleccionado
+// Obtener datos desde la API en la ruta /1 y actualizar parkingSpaces
+async function fetchParkingSpacesFromAPI (establishmentId = 1) {
   try {
     const response = await fetch(`/api/spotsEstablishment/${establishmentId}`, {
       method: 'GET',
@@ -45,15 +45,12 @@ async function fetchParkingSpacesFromAPI () {
       }
     })
     if (response.ok) {
-    // Reemplazar contenido del arreglo existente (manteniendo la referencia para que generateParkingGrid lo use)
-      const data = await response.json()
-      // alert('Cargando datos de espacios de parqueo del establecimiento ID: ' + establishmentId)
+      const data = await response.json()// Reemplazar contenido del arreglo existente (manteniendo la referencia para que generateParkingGrid lo use)
       if (!Array.isArray(data)) throw new Error('Respuesta inválida: se esperaba un arreglo')
       parkingSpaces.length = 0 // Vaciar el arreglo existente
       data.forEach(item => {
-        // Asegurarse de que cada item tenga id y status
-        if (item.spot_number && item.state) {
-          parkingSpaces.push({ id: item.spot_number, status: item.state })
+        if (item.spot_number && item.state) { // Asegurarse de que cada item tenga id y status
+          parkingSpaces.push({ id: item.spotID, spotNumber: item.spot_number, status: item.state, establishmentId: item.establishmentID, level: item.level })
         }
       })
       generateParkingGrid()
@@ -62,31 +59,29 @@ async function fetchParkingSpacesFromAPI () {
     }
   } catch (err) {
     console.error('Error al cargar espacios desde /2:', err)
-    // alert('No se pudieron obtener los datos del servidor.')
   }
 }
 
-// Generar la cuadrícula de parqueos
-function generateParkingGrid () {
+function generateParkingGrid () { // Generar la cuadrícula de parqueos
   const parkingGrid = document.getElementById('parkingGrid')
   parkingGrid.innerHTML = ''
-
+  // console.log(parkingSpaces)
   parkingSpaces.forEach(space => {
     const spaceElement = document.createElement('div')
     spaceElement.className = `parking-space space-${space.status}`
     spaceElement.innerHTML = `
-                    <div class="space-id">${space.id}</div>
+                    <div class="space-id">${space.spotNumber}</div>
                     <div class="space-status space-status-${space.status}">
                         ${getStatusText(space.status)}
                     </div>
                     <div class="space-actions">
-                        <button class="space-action" onclick="setSpaceStatus('${space.id}', 'available')">
+                        <button class="space-action" onclick="setSpaceStatus(${space.id}, 'available')">
                             <i class="fas fa-check-circle"></i>
                         </button>
-                        <button class="space-action" onclick="setSpaceStatus('${space.id}', 'reserved')">
+                        <button class="space-action" onclick="setSpaceStatus(${space.id}, 'reserved')">
                             <i class="fas fa-calendar-check"></i>
                         </button>
-                        <button class="space-action" onclick="setSpaceStatus('${space.id}', 'disabled')">
+                        <button class="space-action" onclick="setSpaceStatus(${space.id}, 'disabled')">
                             <i class="fas fa-ban"></i>
                         </button>
                     </div>
@@ -106,7 +101,6 @@ function getStatusText (status) {
   }
   return statusText[status]
 }
-
 // Cambiar estado de un espacio
 // eslint-disable-next-line no-unused-vars
 async function setSpaceStatus (spaceId, newStatus) {
@@ -120,50 +114,48 @@ async function setSpaceStatus (spaceId, newStatus) {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          spotNumber: spaceId,
-          status: newStatus,
-          id: establishmentId
+          id: spaceId,
+          status: newStatus
         })
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      alert(`El espacio ${space.spotNumber} ha sido actualizado a: ${getStatusText(newStatus)}`)
     } catch (error) {
       console.error('Error updating spot status:', error)
     }
-
     generateParkingGrid()
-
     // Mostrar mensaje de confirmación
     // alert(`El espacio ${spaceId} ha sido actualizado a: ${getStatusText(newStatus)}`)
   }
 }
 
-// Cambiar centro comercial
-document.getElementById('mall-select').addEventListener('change', function () {
-  const mallName = this.options[this.selectedIndex].text
-  document.querySelector('.selected-mall span').textContent = `${mallName} - Nivel 1`
+document.getElementById('mall-select').addEventListener('change', function () { // Cambiar centro comercial
+  const mallName = this.options[this.selectedIndex].value
+  const mallDisplayName = this.options[this.selectedIndex].text
+  document.querySelector('.selected-mall span').textContent = `${mallDisplayName} - Nivel 1`
   // alert(`Centro comercial cambiado a: ${mallName}`)
-  if (mallName === 'Blue Mall') {
+  let establishmentId = 3
+  if (mallName === 'blue') {
     establishmentId = 1
-  } else if (mallName === 'Sambil Santo Domingo') {
+  } else if (mallName === 'sambil') {
     establishmentId = 2
-  } else if (mallName === 'Ágora Mall') {
+  } else if (mallName === 'agora') {
     establishmentId = 3
-  } else if (mallName === 'Coral Mall') {
+  } else if (mallName === 'coral') {
     establishmentId = 4
-  } else if (mallName === 'Acropolis') {
+  } else if (mallName === 'acropolis') {
     establishmentId = 5
-  } else if (mallName === 'Downtown Center') {
+  } else if (mallName === 'downtown') {
     establishmentId = 6
-  } else if (mallName === 'Galería 360') {
+  } else if (mallName === 'galeria') {
     establishmentId = 7
   }
 
-  fetchParkingSpacesFromAPI()
+  fetchParkingSpacesFromAPI(establishmentId)
   // generateParkingGrid()
 })
 
-// Guardar configuración
-document.querySelector('.settings-panel .btn-primary').addEventListener('click', function () {
+document.querySelector('.settings-panel .btn-primary').addEventListener('click', function () { // Guardar configuración
   const hourlyRate = document.getElementById('hourly-rate').value
   const reservationTime = document.getElementById('reservation-time').value
   const maxReservation = document.getElementById('max-reservation').value
@@ -171,22 +163,18 @@ document.querySelector('.settings-panel .btn-primary').addEventListener('click',
 
   // eslint-disable-next-line quotes
   alert(`Configuración guardada exitosamente:\n\n` +
-        `Tarifa por hora: RD$ ${hourlyRate}\n` +
-        `Tiempo de reserva: ${reservationTime} minutos\n` +
-        `Tiempo máximo de reserva: ${maxReservation} horas\n` +
-        `Periodo de gracia: ${gracePeriod} minutos`)
+    `Tarifa por hora: RD$ ${hourlyRate}\n` +
+    `Tiempo de reserva: ${reservationTime} minutos\n` +
+    `Tiempo máximo de reserva: ${maxReservation} horas\n` +
+    `Periodo de gracia: ${gracePeriod} minutos`)
 })
 
-// Restablecer valores
-document.querySelector('.settings-panel .btn-secondary').addEventListener('click', function () {
+document.querySelector('.settings-panel .btn-secondary').addEventListener('click', function () { // Restablecer valores
   document.getElementById('hourly-rate').value = '75.00'
   document.getElementById('reservation-time').value = '15'
   document.getElementById('max-reservation').value = '3'
   document.getElementById('grace-period').value = '10'
 })
-
-// Inicializar la cuadrícula
-// generateParkingGrid()
 
 // Cargar datos al iniciar la página
 fetchParkingSpacesFromAPI()

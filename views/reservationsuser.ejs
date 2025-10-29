@@ -14,7 +14,7 @@
     <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
 
 </head>
- 
+
 <body class="s2 sb-nav-fixed">
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
         <!-- Navbar Brand-->
@@ -38,8 +38,8 @@
                 <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown"
                     aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                    
-                    
+
+
                     <li><a class="dropdown-item" href="logout">Logout</a></li>
                 </ul>
             </li>
@@ -94,6 +94,20 @@
                     </div>
                 </div>
             </footer>
+            <script>
+                const sidebarToggle = document.body.querySelector('#sidebarToggle')
+                if (sidebarToggle) {
+                    // Uncomment Below to persist sidebar toggle between refreshes
+                    // if (localStorage.getItem('sb|sidebar-toggle') === 'true') {
+                    //     document.body.classList.toggle('sb-sidenav-toggled');
+                    // }
+                    sidebarToggle.addEventListener('click', event => {
+                        event.preventDefault()
+                        document.body.classList.toggle('sb-sidenav-toggled')
+                        localStorage.setItem('sb|sidebar-toggle', document.body.classList.contains('sb-sidenav-toggled'))
+                    })
+                }
+            </script>
             <script>
                 document.addEventListener('DOMContentLoaded', function () {
                     // Cargar datos del localStorage

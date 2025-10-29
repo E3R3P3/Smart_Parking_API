@@ -1,20 +1,19 @@
 const express = require('express')
 const router = express.Router()
 const { getUser, registerUser } = require('../controllers/authController')
-const { getParkingSpots, getParkingSpotsEs, setParkingSpotsEs } = require('../controllers/parkingController')
+const { getParkingSpots, getParkingSpotsEs, updateParkingSpots } = require('../controllers/parkingController')
 const { requireRole } = require('../middleware/authMiddleware')
 
 router.post('/login', async (req, res) => {
   const { email, password } = req.body
-  // Aquí puedes manejar la lógica de inicio de sesión
   try {
-    const dbUsers = await getUser(email) // Reemplaza con tu función real
+    const dbUsers = await getUser(email)
     if (dbUsers[0].email !== email || dbUsers[0].password !== password) {
       return res.status(401).json({ error: 'Credenciales inválidas' })
     }
-    req.session.userId = dbUsers[0].id
-    req.session.userRole = dbUsers[0].role
-    req.session.isLoggedIn = true
+    req.session.userId = dbUsers[0].id // Guardar el ID del usuario en la sesión
+    req.session.userRole = dbUsers[0].role // Guardar el rol del usuario en la sesión
+    req.session.isLoggedIn = true // Marcar al usuario como autenticado
     // res.json({ success: true, message: 'Inicio de sesión exitoso' })
     // Redirigir al dashboard según el rol
     res.json({ success: true, message: 'Inicio de sesión exitoso', role: dbUsers[0].role })
@@ -67,9 +66,9 @@ router.get('/spotsEstablishment/:id', requireRole('admin'), async (req, res) => 
 })
 
 router.post('/updateSpot', requireRole('admin'), async (req, res) => {
-  const { spotNumber, status, id } = req.body
+  const { id, status } = req.body
   try {
-    const result = await setParkingSpotsEs(spotNumber, status, id)
+    const result = await updateParkingSpots(id, status)
     if (result) {
       res.json({ success: true, message: 'Spot updated successfully' })
     } else {

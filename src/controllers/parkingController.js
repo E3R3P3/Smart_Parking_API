@@ -3,7 +3,6 @@ const config = require('../config/database')
 
 async function getParkingSpots () {
   let pool
-  //   console.log(`Fetching user data for: ${str}`)
   try {
     // Crear el pool de conexiones
     pool = await mysql.createPool(config)
@@ -22,7 +21,6 @@ async function getParkingSpots () {
 }
 async function getParkingSpotsEs (Id) {
   let pool
-  //   console.log(`Fetching user data for: ${str}`)
   try {
     // Crear el pool de conexiones
     pool = await mysql.createPool(config)
@@ -40,15 +38,13 @@ async function getParkingSpotsEs (Id) {
   }
 }
 
-async function setParkingSpotsEs (spotNumber, status, Id) {
+async function updateParkingSpots (Id, status) {
   let pool
-  //   console.log(`Fetching user data for: ${str}`)
   try {
     // Crear el pool de conexiones
     pool = await mysql.createPool(config)
-
     // Realizar la consulta con parámetros para evitar inyección SQL
-    const [rows] = await pool.query('UPDATE parking_spots SET state = ? WHERE spot_number = ? AND establishmentID = ?', [status, spotNumber, Id])
+    const [rows] = await pool.query('UPDATE parking_spots SET state = ? WHERE spotID = ? ', [status, Id])
     console.log('[setParkingSpotsEs] Rows affected:', rows.affectedRows)
     return rows.affectedRows > 0
   } catch (err) {
@@ -60,4 +56,4 @@ async function setParkingSpotsEs (spotNumber, status, Id) {
   }
 }
 
-module.exports = { getParkingSpots, getParkingSpotsEs, setParkingSpotsEs }
+module.exports = { getParkingSpots, getParkingSpotsEs, updateParkingSpots }
