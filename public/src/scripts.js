@@ -59,7 +59,7 @@ window.addEventListener('DOMContentLoaded', event => {
 })
 
 async function loginUser () {
-  const name = document.getElementById('inputEmail').value
+  const email = document.getElementById('inputEmail').value
   const password = document.getElementById('inputPassword').value
   const loginHeader = document.getElementById('loginHeader')
   try {
@@ -68,14 +68,20 @@ async function loginUser () {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ name, password })
+      body: JSON.stringify({ email, password })
     })
-
     if (response.ok) {
       // eslint-disable-next-line no-undef
-      // alert(`${response.status} Login successful!`)
-      loginHeader.innerHTML = '<h3 id="loginHeader" class="text-center font-weight-light my-4" style="color: green;">Login successful!</h3>'
-      window.location.href = '/index'
+      // alert(`${response.status} Login successful!`
+      const responseData = await response.json()
+      // console.log(responseData.role)
+      loginHeader.innerHTML = `<h3 id="loginHeader" class="text-center font-weight-light my-4" style="color: green;">${responseData.message}</h3>`
+      // window.location.href = '/index'
+      if (responseData.role === 'user') {
+        window.location.href = '/dashboarduser'
+      } else if (responseData.role === 'admin') {
+        window.location.href = '/dashboardadmin'
+      }
     } else {
       const errorData = await response.json()
       // eslint-disable-next-line no-undef
@@ -93,8 +99,8 @@ async function createNewUser () {
   const firstName = document.getElementById('inputFirstName')
   const name = firstName.value.trim()
   const lastName = document.getElementById('inputLastName').value.trim()
-  const email = document.getElementById('inputEmail').value
-  const password = document.getElementById('inputPassword').value
+  const email = document.getElementById('inputEmailRegister').value
+  const password = document.getElementById('inputPasswordRegister').value
   const age = document.getElementById('inputAge').value
   const role = document.getElementById('inputRole').value
   // console.log(`Creating user: ${name}, ${lastName}, ${email}, ${age}, ${role}`)
@@ -110,7 +116,9 @@ async function createNewUser () {
 
     if (response.ok) {
       // eslint-disable-next-line no-undef
-      alert(`${response.status} Registration successful!`)
+      alert('Registration successful!')
+      // alert(`${response.status} Registration successful!`)
+      console.log(response.message)
       window.location.href = '/login'
     } else {
       const errorData = await response.json()
